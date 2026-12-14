@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stay or go quiz</title>
+<meta name="claude:search" content="A playful, BuzzFeed-style relationship quiz that helps someone decide whether to stay in a relationship. One question per card: quick-fire taps, sliders, crystal-ball odds and pick-a-door risk rounds. It ends with a personality-style result and a full breakdown of what the answers point to, all computed in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17121c);--ink:light-dark(#1d1726,#f6eff7);--mute:light-dark(#5e5468,#bfb2c8);--card:light-dark(#ffffff,#231b2a);--soft:light-dark(#fff0f3,#2c2033);--line:light-dark(#eadde4,#3b2e44);--pink:light-dark(#ff4f6d,#e8445f);--sun:#ffd84d;--blue:light-dark(#2449c9,#8ea4ff);--onpink:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;line-height:1.08;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--pink);color:var(--onpink);padding:clamp(20px,4vw,44px) max(5vw,16px) 0;overflow:hidden}
+.topin{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:end}
+.top h1{font-size:clamp(36px,6vw,58px);font-weight:800}
+.top p{font-size:18px;max-width:34ch;margin:14px 0 22px}
+.top svg{width:100%;height:auto;display:block}
+.slim .topin{grid-template-columns:1fr}.slim svg,.slim .lede{display:none}.slim h1{font-size:24px;padding-bottom:4px}
+.prog{height:10px;background:rgba(255,255,255,.35);border-radius:99px;margin:14px 0 18px;overflow:hidden;display:none}
+.slim .prog{display:block}
+.prog i{display:block;height:100%;width:0;background:var(--sun);border-radius:99px;transition:width .35s}
+@media(max-width:640px){.topin{grid-template-columns:1fr}.top svg{max-width:360px;margin:0 auto}}
+</style>
+<header class="top" id="top">
+ <div class="topin">
+  <div>
+   <h1 id="ttl">Stay or go? The honest love quiz</h1>
+   <p class="lede">Quick-fire rounds, a crystal ball, a few doors to pick, and one genie. At the end: your result type and what your answers really point to.</p>
+   <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  </div>
+  <svg viewBox="0 0 400 300" role="img" aria-label="A signpost with two arrows, Stay and Go, under a big sun with floating hearts">
+   <circle cx="210" cy="150" r="118" fill="#ffd84d"/>
+   <path d="M60 300 Q200 238 340 300Z" fill="#1d1726" opacity=".18"/>
+   <rect x="196" y="78" width="16" height="222" rx="4" fill="#1d1726"/>
+   <path d="M118 104 h84 v46 h-84 l-26 -23z" fill="#ffffff"/>
+   <path d="M118 104 h84 v10 h-84 l-15 -12z" fill="#000" opacity=".06"/>
+   <text x="155" y="136" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="26" fill="#ff4f6d">STAY</text>
+   <path d="M206 168 h90 l26 23 -26 23 h-90z" fill="#2449c9"/>
+   <text x="262" y="200" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="26" fill="#ffffff">GO</text>
+   <g fill="#ffffff"><path d="M320 70c-6-12-24-8-22 6 2 10 22 22 22 22s20-12 22-22c2-14-16-18-22-6z"/>
+   <path d="M70 196c-4-8-16-5-15 4 1 7 15 15 15 15s14-8 15-15c1-9-11-12-15-4z" opacity=".85"/>
+   <path d="M352 140c-3-6-12-4-11 3 1 5 11 11 11 11s10-6 11-11c1-7-8-9-11-3z" opacity=".7"/></g>
+   <ellipse cx="204" cy="298" rx="60" ry="8" fill="#1d1726" opacity=".25"/>
+  </svg>
+ </div>
+</header>
+
+<style>
+main{max-width:720px;margin:0 auto;padding:clamp(22px,4vw,40px) max(4vw,16px) 64px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 8px 0 var(--line)}
+.part{display:inline-block;background:var(--sun);color:#1d1726;font-weight:800;font-size:14px;padding:4px 12px;border-radius:99px;margin-bottom:12px}
+.card h2{font-size:clamp(24px,4vw,32px);font-weight:800;margin-bottom:10px}
+.help{color:var(--mute);margin:0 0 18px}
+.opts{display:grid;gap:12px}
+.opt{display:block;width:100%;text-align:left;background:var(--soft);border:2px solid transparent;border-radius:16px;padding:14px 18px;min-height:56px;font-weight:700;transition:transform .12s,border-color .12s}
+.opt:hover{transform:translateY(-2px);border-color:var(--pink)}
+.opt[aria-pressed=true]{background:var(--pink);color:var(--onpink)}
+.opt small{display:block;font-weight:400;opacity:.85;margin-top:2px}
+.ynu{grid-template-columns:repeat(3,minmax(0,1fr))}.ynu .opt{text-align:center;font-size:20px}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.row{margin:0 0 20px}
+.row label{display:flex;justify-content:space-between;gap:12px;font-weight:800;margin-bottom:4px}
+.row label b{color:var(--pink);white-space:nowrap}
+.row .d{color:var(--mute);font-size:15px;margin:0 0 6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--pink);margin:0}
+textarea,input[type=text]{width:100%;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);margin-bottom:16px}
+textarea{min-height:96px;resize:vertical}
+.stack{display:flex;height:34px;border-radius:12px;overflow:hidden;margin:6px 0 4px;border:2px solid var(--line)}
+.stack span{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#1d1726;transition:flex-basis .2s;overflow:hidden;white-space:nowrap}
+.note{font-size:15px;color:var(--mute);margin:0 0 18px}
+.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.door{border:0;border-radius:18px 18px 8px 8px;padding:22px 14px;min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-weight:800;box-shadow:inset 0 -10px 0 rgba(0,0,0,.12);transition:transform .12s}
+.door:hover{transform:translateY(-3px)}
+.door .big{font-family:Rubik,sans-serif;font-size:40px;line-height:1}
+.d1{background:var(--sun);color:#1d1726}.d2{background:var(--blue);color:#fff}
+.tie{margin-top:12px;width:100%;background:none;border:2px dashed var(--line);border-radius:14px;min-height:48px;font-weight:700}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.btn{border:0;border-radius:99px;padding:12px 26px;min-height:48px;font-weight:800;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:none;color:var(--ink);border:2px solid var(--line)}
+.btn.pink{background:var(--pink);color:var(--onpink);font-size:19px;padding:14px 34px}
+.fine{font-size:14px;color:var(--mute);margin-top:14px}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.card{animation:pop .25s ease-out}
+</style>
+<main id="app">
+ <div class="card">
+  <span class="part">Before we start</span>
+  <h2>This one is about a real decision</h2>
+  <p class="help">About 15 minutes. Go with your gut, but be honest: the result only knows what you tell it. It is a thinking tool, not a verdict.</p>
+  <p class="fine">Loading the quiz…</p>
+ </div>
+</main>
+
+<style>
+.res{display:grid;gap:18px}
+.hero{background:var(--pink);color:var(--onpink);border-radius:26px;padding:clamp(22px,5vw,40px);box-shadow:0 8px 0 rgba(0,0,0,.15)}
+.hero .kick{font-weight:800;opacity:.9}
+.hero h2{font-size:clamp(34px,7vw,54px);font-weight:800;margin:6px 0 12px}
+.pill{display:inline-block;background:var(--sun);color:#1d1726;font-family:Rubik,sans-serif;font-weight:800;font-size:22px;padding:6px 18px;border-radius:99px;margin-bottom:12px}
+.hero p{margin:0 0 8px;font-size:18px;max-width:52ch}
+.hero .sm{font-size:14px;opacity:.9}
+.sec{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,28px)}
+.sec h3{font-size:24px;font-weight:800;margin-bottom:12px}
+.sec p{margin:0 0 10px}
+.bars{display:grid;gap:12px}
+.b{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-weight:800}
+.wide .b{grid-template-columns:minmax(0,42%) minmax(0,1fr) 3em;font-weight:600}
+.b .t{height:26px;background:var(--soft);border-radius:99px;overflow:hidden}
+.b .t i{display:block;height:100%;border-radius:99px}
+.b .n{text-align:right;font-family:Rubik,sans-serif}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.way{background:var(--soft);border-radius:16px;padding:14px;border:3px solid transparent}
+.way.me{border-color:var(--pink)}
+.way b{display:block;font-family:Rubik,sans-serif;font-size:22px}
+.way small{display:block;color:var(--mute);font-size:14px}
+@media(max-width:560px){.ways{grid-template-columns:1fr}}
+.meter{position:relative;height:30px;background:var(--soft);border-radius:99px;margin:8px 0 6px;overflow:hidden}
+.meter .z{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--pink) 30%,transparent)}
+.meter .m{position:absolute;top:0;bottom:0;width:4px;background:var(--ink)}
+.tug{display:grid;gap:8px}
+.tg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.tg .l,.tg .r{height:22px;display:flex}
+.tg .l{justify-content:flex-end;border-right:2px solid var(--ink)}
+.tg .l i{background:var(--blue);border-radius:99px 0 0 99px}.tg .r i{background:var(--pink);border-radius:0 99px 99px 0}
+.tg em{grid-column:1/-1;font-style:normal;font-size:15px;font-weight:700;text-align:center}
+.legend2{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-bottom:6px}
+.legend2 span:first-child{color:var(--blue)}.legend2 span:last-child{color:var(--pink)}
+blockquote{margin:0 0 12px;padding:10px 16px;background:var(--soft);border-radius:14px;font-style:italic}
+blockquote b{display:block;font-style:normal;font-size:14px;color:var(--mute)}
+ol{margin:0;padding-left:1.3em}ol li{margin-bottom:8px}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+#copied{font-weight:800;color:var(--pink)}
+#fallback{display:none;width:100%;min-height:200px;font-size:14px}
+</style>
+
+<script>
+var CFG = {
+  title: 'Should I stay? A decision guide',
+  minutes: 20,
+
+  // Fundamental objectives (what she ultimately cares about). His traits
+  // (background, height, hair, divorce, income) enter only through these.
+  // "leave" says which "if you leave" rating feeds the objective.
+  attrs: [
+    {key: 'love', name: 'Love and emotional connection', leave: 'love',
+     worst: 'little real feeling', best: 'the deepest love and connection you can imagine'},
+    {key: 'chem', name: 'Physical chemistry and attraction', leave: 'chem',
+     worst: 'no physical attraction or chemistry', best: 'the best physical chemistry you have ever had'},
+    {key: 'partner', name: 'Partnership day to day', leave: 'life',
+     worst: 'little trust or respect; conflict goes badly', best: 'complete trust and respect; you handle stress and conflict well together'},
+    {key: 'future', name: 'Shared vision for the future', leave: 'life',
+     worst: 'you clash on religion, where to live, money, roles and each other\'s families', best: 'you fully agree on religion, where to live, money, roles and how you fit into each other\'s families'},
+    {key: 'security', name: 'Financial and life security', leave: 'life',
+     worst: 'money and stability are a constant worry', best: 'complete financial and practical stability'},
+    {key: 'kids', name: 'Children on your terms', leave: 'fixed',
+     worst: 'a life with (or without) children that goes against what you want', best: 'exactly what you want about children, with a partner who wants the same'},
+    {key: 'timing', name: 'Your timeline', leave: 'timing',
+     worst: 'still searching for a lasting partner long after you hoped to have found one', best: 'settled with a lasting partner on the timeline you want'},
+    {key: 'family', name: 'Relationship with your own family', leave: 'fixed',
+     worst: 'your family has cut contact with you', best: 'close, warm, supportive family relationships'},
+    {key: 'culture', name: 'Keeping your cultural identity and traditions', leave: 'fixed',
+     worst: 'your traditions, language and rituals fade from your life', best: 'your traditions are fully part of your life'}
+  ],
+
+  // Uncertainty 1 if she stays: how her family reacts.
+  famScen: [
+    {key: 'F1', label: 'Quick acceptance', desc: 'Your family accepts him within about a year.'},
+    {key: 'F2', label: 'Slow acceptance', desc: 'Tension or distance for a few years, then they mostly accept him.'},
+    {key: 'F3', label: 'Split family', desc: 'Some family members stay close; others keep their distance for a long time.'},
+    {key: 'F4', label: 'Long-term estrangement', desc: 'Your family cuts contact with you long-term.'}
+  ],
+
+  // Uncertainty 2 if she stays: how the question of children resolves.
+  // The last one ends the relationship, so it gets a single overall rating.
+  kidScen: [
+    {key: 'K1', label: 'He chooses no children', desc: 'He decides a life without children is right for him too.'},
+    {key: 'K2', label: 'Children, wholeheartedly', desc: 'You come to genuinely want children with him.'},
+    {key: 'K3', label: 'Children, reluctantly', desc: 'You have children mainly because he wants them.'},
+    {key: 'K4', label: 'Split over children', desc: 'Neither of you changes, and the relationship ends over it in a few years.'}
+  ],
+
+  // Uncertainty if she leaves: what her love life looks like afterward.
+  leaveScen: [
+    {key: 'L1', label: 'Comparable love', desc: 'You eventually find someone you love about as much as him.'},
+    {key: 'L2', label: 'Good but less', desc: 'You find a good partner, but with less love or chemistry than this.'},
+    {key: 'L3', label: 'Long single stretch', desc: 'You are single for many years.'}
+  ],
+  leaveGroups: [
+    {key: 'love', name: 'Love and emotional connection'},
+    {key: 'chem', name: 'Physical chemistry and attraction'},
+    {key: 'life', name: 'Partnership, shared plans and security'},
+    {key: 'timing', name: 'Your timeline'}
+  ],
+
+  // Deal-breakers are constraints, screened before any scoring.
+  // (Children is handled as its own uncertainty in Part 4.)
+  dealBreakers: [
+    {key: 'db_safe', text: 'I feel safe and respected with him, including when we disagree.'},
+    {key: 'db_trust', text: 'I trust him.'},
+    {key: 'db_culture', text: 'He is willing to respect, learn and take part in my cultural and religious traditions.'},
+    {key: 'db_divorce', text: 'I understand why his marriage ended, and it left no obligations or patterns that worry me (ongoing conflict, support payments, children, unresolved feelings).'},
+    {key: 'db_standup', text: 'If my family pushes back, he would stand with me calmly and respectfully, without making me choose between him and them in anger.'}
+  ],
+
+  kidSelf: ['I am certain I do not want children', 'I am leaning toward not wanting children', 'I am truly undecided',
+            'I am leaning toward wanting children', 'I want children'],
+  kidHim: ['He has said children are non-negotiable for him', 'He wants children but has said he is open to a life without them',
+           'He wants children, but we have not talked about how firm that is', 'He does not want children either'],
+
+  // Certainty-equivalent elicitation: sure life score vs a 50/50 gamble of 10 or 2 (expected value 6).
+  sureValues: [3, 4, 5, 6, 7, 8],
+  gambleHi: 10, gambleLo: 2,
+
+  approaches: [
+    {key: 'eu', label: 'Go with the odds: pick what is best on average, given how likely each outcome is'},
+    {key: 'maximin', label: 'Protect against the worst case: pick the option whose worst outcome is least bad (minimize failure)'},
+    {key: 'regret', label: 'Avoid the biggest regret: pick the option I am least likely to badly regret'},
+    {key: 'all', label: 'Not sure: show me all three and go with the majority'}
+  ],
+
+  scarcity: ['Yes: it is him I want', 'I am not sure', 'No: I would probably move on']
+};
+
+var YNU = ['Yes', 'No', 'Unsure'];
+var GAMBLE_CHOICES = ['The sure thing', 'The 50/50 gamble', 'Truly can\'t decide'];
+
+
+// ------------------------------------------------------------------ SCORING (pure functions)
+function num(v, d) { var x = parseFloat(v); return isNaN(x) ? d : x; }
+function round1(x) { return Math.round(x * 10) / 10; }
+function pctStr(x) { return Math.round(x * 100) + '%'; }
+function sum(list) { return list.reduce(function (t, x) { return t + x; }, 0); }
+
+/** Normalize a list so it sums to 1 (equal split if all zero). */
+function normalize(list) {
+  var s = sum(list.map(function (x) { return Math.max(0, x); }));
+  return list.map(function (x) { return s > 0 ? Math.max(0, x) / s : 1 / list.length; });
+}
+
+/** Certainty equivalent (0-10) from the sure-vs-gamble answers. */
+function certaintyEquivalent(a) {
+  if (a.ce !== undefined && a.ce !== null && a.ce !== '') return {ce: +a.ce, inconsistent: false};
+  var gambles = 0, ties = 0, firstSure = null, inconsistent = false;
+  CFG.sureValues.forEach(function (x) {
+    var c = a['g' + x];
+    if (c === GAMBLE_CHOICES[1]) { gambles++; if (firstSure !== null) inconsistent = true; }
+    else if (c === GAMBLE_CHOICES[2]) { ties++; }
+    else if (firstSure === null) { firstSure = x; }
+  });
+  // Monotone answers: gamble below CE, sure above it. CE = (lowest sure value - 0.5) + count.
+  return {ce: CFG.sureValues[0] - 0.5 + gambles + 0.5 * ties, inconsistent: inconsistent};
+}
+
+/** Exponential utility on 0-10 with coefficient k (k > 0 risk-averse, k < 0 risk-seeking, 0 neutral). */
+function makeUtility(k) {
+  if (Math.abs(k) < 1e-6) return {u: function (x) { return x / 10; }, inv: function (u) { return 10 * u; }};
+  var D = 1 - Math.exp(-10 * k);
+  return {
+    u: function (x) { return (1 - Math.exp(-k * x)) / D; },
+    inv: function (u) { return -Math.log(1 - u * D) / k; }
+  };
+}
+
+/** Solve for k so a 50/50 gamble of hi/lo has the given certainty equivalent. */
+function solveK(ce) {
+  var hi = CFG.gambleHi, lo = CFG.gambleLo, ev = (hi + lo) / 2;
+  if (Math.abs(ce - ev) < 1e-9) return 0;
+  function ceOf(k) {
+    if (Math.abs(k) < 1e-9) return ev;
+    return -Math.log(0.5 * (Math.exp(-k * lo) + Math.exp(-k * hi))) / k;
+  }
+  var a = -20, b = 20; // ceOf decreases as k increases
+  for (var i = 0; i < 200; i++) { var m = (a + b) / 2; if (ceOf(m) > ce) a = m; else b = m; }
+  return (a + b) / 2;
+}
+
+function computeResults(a) {
+  var attrs = CFG.attrs, nF = CFG.famScen.length, nK = CFG.kidScen.length, iSplit = nK - 1;
+  var w = normalize(attrs.map(function (t) { return num(a['w_' + t.key], 0); }));
+  var W = {}; attrs.forEach(function (t, i) { W[t.key] = w[i]; });
+
+  function additive(x) { return x.reduce(function (t, xi, i) { return t + w[i] * xi; }, 0); }
+  // Cobb-Douglas (balance) score: weighted geometric mean on (x + 1)/11, rescaled to 0-10.
+  function balance(x) { return 11 * x.reduce(function (t, xi, i) { return t * Math.pow((xi + 1) / 11, w[i]); }, 1) - 1; }
+
+  // ---- Stay: joint states (family scenario f) x (children scenario k), assumed independent
+  var pFraw = CFG.famScen.map(function (s) { return num(a['p' + s.key], 0); }), pF = normalize(pFraw);
+  var pKraw = CFG.kidScen.map(function (s) { return num(a['p' + s.key], 0); }), pK = normalize(pKraw);
+  var stayFixed = {}; attrs.forEach(function (t) { stayFixed[t.key] = num(a['stay_' + t.key], 5); });
+  var fam = CFG.famScen.map(function (s) { return num(a['fam' + s.key], 5); });
+  var kidR = CFG.kidScen.map(function (s) { return num(a['kid' + s.key], 5); }); // last one is an overall life rating
+  function stayVector(f, k) {
+    return attrs.map(function (t) { return t.key === 'family' ? fam[f] : t.key === 'kids' ? kidR[k] : stayFixed[t.key]; });
+  }
+  var stayStates = [];
+  for (var f = 0; f < nF; f++) for (var k = 0; k < nK; k++) {
+    var v, b;
+    if (k === iSplit) { v = b = kidR[k]; } else { var x = stayVector(f, k); v = additive(x); b = balance(x); }
+    stayStates.push({f: f, k: k, p: pF[f] * pK[k], v: v, b: b});
+  }
+
+  // ---- Leave
+  var pLraw = CFG.leaveScen.map(function (s) { return num(a['p' + s.key], 0); }), pL = normalize(pLraw);
+  var xLeave = CFG.leaveScen.map(function (s) {
+    return attrs.map(function (t) { return t.leave === 'fixed' ? num(a['leave_' + t.key], 5) : num(a[t.leave + s.key], 5); });
+  });
+  var vLeave = xLeave.map(additive), bLeave = xLeave.map(balance);
+
+  // ---- Risk attitude
+  var ceInfo = certaintyEquivalent(a), kU = solveK(ceInfo.ce), U = makeUtility(kU);
+
+  function views(field, leaveVals) {
+    var vs = stayStates.map(function (s) { return s[field]; });
+    var ev = sum(stayStates.map(function (s) { return s.p * s[field]; })), evL = sum(pL.map(function (p, i) { return p * leaveVals[i]; }));
+    var eu = sum(stayStates.map(function (s) { return s.p * U.u(s[field]); })), euL = sum(pL.map(function (p, i) { return p * U.u(leaveVals[i]); }));
+    // Worst and best cases use only states with a nonzero chance.
+    var live = stayStates.filter(function (s) { return s.p > 1e-9; }).map(function (s) { return s[field]; });
+    var liveL = leaveVals.filter(function (v, i) { return pL[i] > 1e-9; });
+    if (!live.length) live = vs; if (!liveL.length) liveL = leaveVals;
+    var minS = Math.min.apply(null, live), maxS = Math.max.apply(null, live);
+    var minL = Math.min.apply(null, liveL), maxL = Math.max.apply(null, liveL);
+    return {evStay: ev, evLeave: evL, euStay: eu, euLeave: euL, ceStay: U.inv(eu), ceLeave: U.inv(euL),
+      minStay: minS, maxStay: maxS, minLeave: minL, maxLeave: maxL,
+      regretStay: Math.max(0, maxL - minS), regretLeave: Math.max(0, maxS - minL)};
+  }
+  function pick(s, l, tol) { return Math.abs(s - l) <= tol ? 'Tie' : (s > l ? 'Stay' : 'Leave'); }
+  function decide(V) {
+    var byEU = pick(V.ceStay, V.ceLeave, 0.05), byMaximin = pick(V.minStay, V.minLeave, 0.05), byRegret = pick(-V.regretStay, -V.regretLeave, 0.05);
+    var votes = {Stay: 0, Leave: 0, Tie: 0}; [byEU, byMaximin, byRegret].forEach(function (x) { votes[x]++; });
+    var majority = votes.Stay > votes.Leave ? 'Stay' : votes.Leave > votes.Stay ? 'Leave' : 'Tie';
+    return {byEU: byEU, byMaximin: byMaximin, byRegret: byRegret, majority: majority};
+  }
+  var A = views('v', vLeave), B = views('b', bLeave), dA = decide(A), dB = decide(B);
+  var approach = 'all';
+  CFG.approaches.forEach(function (ap) { if (a.approach === ap.label) approach = ap.key; });
+  function chosen(d) { return approach === 'eu' ? d.byEU : approach === 'maximin' ? d.byMaximin : approach === 'regret' ? d.byRegret : d.majority; }
+
+  // ---- How much hinges on each uncertainty: value of perfect information and break-even chance
+  function hinge(factor, probs, target) {
+    var other = factor === 'f' ? 'k' : 'f', pOther = factor === 'f' ? pK : pF, n = probs.length;
+    var euGiven = [];
+    for (var g = 0; g < n; g++) {
+      euGiven.push(sum(stayStates.filter(function (s) { return s[factor] === g; })
+        .map(function (s) { return pOther[s[other]] * U.u(s.v); })));
+    }
+    var best = Math.max(A.euStay, A.euLeave);
+    var withInfo = sum(probs.map(function (p, g) { return p * Math.max(euGiven[g], A.euLeave); }));
+    var evpi = U.inv(withInfo) - U.inv(best);
+    var rest = 1 - probs[target], Arest = 0;
+    if (rest > 1e-9) { for (var j = 0; j < n; j++) if (j !== target) Arest += probs[j] * euGiven[j] / rest; }
+    else { for (var j2 = 0; j2 < n; j2++) if (j2 !== target) Arest += euGiven[j2] / (n - 1); }
+    var Bt = euGiven[target], be = null, text;
+    if (Math.abs(Arest - Bt) > 1e-9) be = (Arest - A.euLeave) / (Arest - Bt);
+    if (be === null || be >= 1) text = Arest >= A.euLeave ? 'Stay scores higher at any chance' : 'Leave scores higher at any chance';
+    else if (be <= 0) text = 'Leave scores higher at any chance';
+    else text = pctStr(be);
+    return {evpi: evpi, breakEven: (be !== null && be > 0 && be < 1) ? be : null, text: text, target: probs[target],
+      euGiven: euGiven.map(U.inv)};
+  }
+  var famH = hinge('f', pF, nF - 1), kidH = hinge('k', pK, iSplit);
+
+  // ---- What tips the balance (assuming the relationship lasts), weighted Stay minus Leave
+  var pKlast = normalize(pK.slice(0, iSplit));
+  var drivers = attrs.map(function (t) {
+    var xs = t.key === 'family' ? sum(pF.map(function (p, i) { return p * fam[i]; }))
+           : t.key === 'kids' ? sum(pKlast.map(function (p, i) { return p * kidR[i]; }))
+           : stayFixed[t.key];
+    var xl = sum(pL.map(function (p, i) { return p * xLeave[i][attrs.indexOf(t)]; }));
+    return {name: t.name, key: t.key, d: W[t.key] * (xs - xl)};
+  });
+
+  // ---- Flags and consistency checks
+  var flags = [], noDB = [], unsureDB = [], notes = [];
+  CFG.dealBreakers.forEach(function (d) {
+    if (a[d.key] === 'No') noDB.push(d.text); else if (a[d.key] === 'Unsure') unsureDB.push(d.text);
+  });
+  if (noDB.length) flags.push(noDB.length + ' deal-breaker(s) answered No');
+  if (unsureDB.length) flags.push(unsureDB.length + ' deal-breaker(s) unsure');
+  if (ceInfo.inconsistent) flags.push('risk answers inconsistent');
+  var self = CFG.kidSelf.indexOf(a.k_self), him = CFG.kidHim.indexOf(a.k_him);
+  if (him === 0 && pK[0] > 0.2) notes.push('You said he has called children non-negotiable, yet gave a ' + pctStr(pK[0]) +
+    ' chance he decides on no children. Is that what he has said, or a hope?');
+  if (self === 0 && pK[1] > 0.2) notes.push('You said you are certain you do not want children, yet gave a ' + pctStr(pK[1]) +
+    ' chance you come to genuinely want them. Worth asking yourself which is closer to true.');
+  if (him === 0 && self <= 1 && pK[iSplit] < 0.4) notes.push('He has called children non-negotiable and you lean against them, yet you gave only a ' +
+    pctStr(pK[iSplit]) + ' chance of splitting over it. When both people hold firm, that outcome is usually more likely than it feels.');
+  if (him === 3 && pK[iSplit] > 0.1) notes.push('You said he does not want children either; check whether the chance of splitting over children should be lower.');
+  if (notes.length) flags.push('children answers worth rechecking');
+
+  return {
+    W: W, pF: pF, pFsum: sum(pFraw), pK: pK, pKsum: sum(pKraw), pL: pL, pLsum: sum(pLraw),
+    stayStates: stayStates, vLeave: vLeave, bLeave: bLeave, kidR: kidR,
+    A: A, B: B, dA: dA, dB: dB, approach: approach, pointsTo: chosen(dA), bPointsTo: chosen(dB),
+    ceStay: A.ceStay, ceLeave: A.ceLeave, minStay: A.minStay, minLeave: A.minLeave,
+    ce: ceInfo.ce, k: kU, riskInconsistent: ceInfo.inconsistent,
+    fam: famH, kids: kidH, drivers: drivers, noDB: noDB, unsureDB: unsureDB, notes: notes, flags: flags,
+    selfKid: self, himKid: him,
+    confFamily: num(a.conf_family, 3), confKids: num(a.conf_kids, 3), confLeave: num(a.conf_leave, 3)
+  };
+}
+
+// ------------------------------------------------------------------ REPORT
+function formatReport(r, a, when) {
+  var L = [], f1 = function (x) { return round1(x).toFixed(1); };
+  L.push('DECISION SUMMARY' + (a.name ? ' for ' + a.name : ''));
+  if (when) L.push('Based on answers submitted ' + when.toDateString() + '.');
+  L.push('This is a thinking tool, not a verdict. It shows what your own answers imply; you can disagree with it, and if you do, notice why.');
+  L.push('');
+
+  // 1. Deal-breakers
+  L.push('1. NON-NEGOTIABLES');
+  if (r.noDB.length) {
+    L.push('You answered NO to:');
+    r.noDB.forEach(function (t) { L.push('  - ' + t); });
+    L.push('Non-negotiables are constraints, not trade-offs: an option that fails one is normally set aside before anything is weighed. ' +
+      'Take this seriously before reading the scores below.');
+  }
+  if (r.unsureDB.length) {
+    L.push('You were UNSURE about:');
+    r.unsureDB.forEach(function (t) { L.push('  - ' + t); });
+    L.push('These are things you can find out. Have those conversations before committing.');
+  }
+  if (!r.noDB.length && !r.unsureDB.length) L.push('All answered Yes. Nothing here rules out staying on its own.');
+  L.push('');
+
+  // 2. Weights
+  L.push('2. WHAT MATTERS MOST TO YOU (your weights, out of 100%)');
+  CFG.attrs.slice().sort(function (x, y) { return r.W[y.key] - r.W[x.key]; }).forEach(function (t) {
+    L.push('  ' + pctStr(r.W[t.key]) + '  ' + t.name);
+  });
+  if (r.W.love > 0 && r.W.family > 0) L.push('Trade-off: by your weights, 1 point of family relationship is worth about ' +
+    (r.W.family / r.W.love).toFixed(2) + ' points of love and emotional connection.');
+  L.push('');
+
+  // 3. Children
+  L.push('3. CHILDREN');
+  if (r.selfKid >= 0) L.push('You: ' + CFG.kidSelf[r.selfKid].replace(/^I am |^I /, '') + '.  Him: ' + (r.himKid >= 0 ? CFG.kidHim[r.himKid] : 'not answered') + '.');
+  CFG.kidScen.forEach(function (s, i) {
+    L.push('  ' + pctStr(r.pK[i]) + '  ' + s.label + (i < CFG.kidScen.length - 1 ? ' (children on your terms: ' + f1(r.kidR[i]) + '/10)' : ' (your life overall: ' + f1(r.kidR[i]) + '/10)'));
+  });
+  if (Math.abs(r.pKsum - 100) > 0.5) L.push('(Your chances added to ' + Math.round(r.pKsum) + '%, so they were rescaled to 100%.)');
+  if (r.pK[2] > 0.05) L.push('Having children reluctantly is the one outcome here that cannot be undone. You rated it ' + f1(r.kidR[2]) +
+    '/10 for children on your terms; if that number is low, give it serious weight.');
+  r.notes.forEach(function (n) { L.push('Check: ' + n); });
+  L.push('');
+
+  // 4. Scores
+  L.push('4. HOW EACH PATH SCORES (0 to 10, weighted by what matters to you)');
+  L.push('If you stay (average over your chances), by how children resolves:');
+  CFG.kidScen.forEach(function (s, i) { L.push('  ' + f1(r.kids.euGiven[i]) + '  ' + s.label); });
+  L.push('If you stay, by how your family reacts:');
+  CFG.famScen.forEach(function (s, i) { L.push('  ' + f1(r.fam.euGiven[i]) + '  ' + s.label + ' (your chance: ' + pctStr(r.pF[i]) + ')'); });
+  if (Math.abs(r.pFsum - 100) > 0.5) L.push('(Your family-reaction chances added to ' + Math.round(r.pFsum) + '%, so they were rescaled to 100%.)');
+  L.push('If you leave, depending on what comes next:');
+  CFG.leaveScen.forEach(function (s, i) { L.push('  ' + f1(r.vLeave[i]) + '  ' + s.label + ' (your chance: ' + pctStr(r.pL[i]) + ')'); });
+  if (Math.abs(r.pLsum - 100) > 0.5) L.push('(Your what-comes-next chances added to ' + Math.round(r.pLsum) + '%, so they were rescaled to 100%.)');
+  L.push('Average score: Stay ' + f1(r.A.evStay) + ', Leave ' + f1(r.A.evLeave) + '.');
+  L.push('(The stay scores by children and by family each average over the other uncertainty, so they are risk-adjusted averages, not single outcomes.)');
+  L.push('');
+
+  // 5. Risk attitude
+  L.push('5. HOW YOU FEEL ABOUT RISK');
+  var att = r.ce < 5.75 ? 'risk-averse' : r.ce > 6.25 ? 'risk-seeking' : 'about risk-neutral';
+  L.push('You would trade the 50/50 gamble (10 or 2, average 6) for a sure life of about ' + f1(r.ce) + '/10, so you are ' + att + '.');
+  if (att === 'risk-averse') L.push('You give up some average quality to avoid a bad outcome, which fits wanting to "minimize failure."');
+  if (att === 'risk-seeking') L.push('You would accept some chance of a bad outcome for a shot at a great one.');
+  if (r.riskInconsistent) L.push('Note: some answers switched back and forth (the sure thing at a low level but the gamble at a higher one). The estimate above smooths that out.');
+  L.push('Risk-adjusted scores (the sure score each path is worth to you): Stay ' + f1(r.A.ceStay) + ', Leave ' + f1(r.A.ceLeave) + '.');
+  L.push('');
+
+  // 6. Three ways to decide
+  L.push('6. THREE WAYS TO DECIDE');
+  L.push('  Go with the odds (risk-adjusted average): ' + r.dA.byEU + '  (Stay ' + f1(r.A.ceStay) + ' vs Leave ' + f1(r.A.ceLeave) + ')');
+  L.push('  Protect against the worst case: ' + r.dA.byMaximin + '  (worst if you stay ' + f1(r.A.minStay) + ' vs worst if you leave ' + f1(r.A.minLeave) + ')');
+  L.push('  Avoid the biggest regret: ' + r.dA.byRegret + '  (largest possible regret: Stay ' + f1(r.A.regretStay) + ' vs Leave ' + f1(r.A.regretLeave) + ')');
+  var apLabel = {eu: 'go with the odds', maximin: 'protect against the worst case', regret: 'avoid the biggest regret', all: 'majority of the three'}[r.approach];
+  L.push('Your chosen approach: ' + apLabel + '.');
+  var agree = r.dA.byEU === r.dA.byMaximin && r.dA.byMaximin === r.dA.byRegret;
+  L.push(agree ? 'All three agree, so the result does not depend on which approach you trust.'
+               : 'The approaches disagree, so the answer depends on how much you want to protect against the worst case versus go with your best guess of the odds.');
+  if (r.approach === 'eu' && Math.min(r.confFamily, r.confKids, r.confLeave) <= 2) {
+    L.push('You said some of your chances are close to guesses. When the odds are that uncertain, the worst-case and regret views deserve extra weight.');
+  }
+  L.push('');
+
+  // 7. Pointing to
+  L.push('7. WHAT YOUR ANSWERS POINT TO');
+  if (r.noDB.length) L.push('Before anything else: a non-negotiable is not met (see section 1). The scores assume it can be resolved; if it cannot, that settles more than any score.');
+  if (r.pointsTo === 'Tie') {
+    L.push('A genuine tie under your chosen approach. Neither path is clearly better on your own terms; what you learn next should decide it (see section 8).');
+  } else {
+    var close = Math.abs(r.A.ceStay - r.A.ceLeave) < 0.3;
+    L.push('Under your chosen approach, your answers point to: ' + r.pointsTo.toUpperCase() + '.' +
+      (close ? ' It is close (less than a third of a point apart on the risk-adjusted scores), so small changes in your estimates could flip it.' : ''));
+  }
+  L.push('');
+  L.push('BALANCE CHECK. The scores above let a strength in one area make up for a weakness in another. ' +
+    'If instead one very low area would drag your whole life down (being cut off by your family, or a life with or without children against your wishes, ' +
+    'no matter how good the relationship is), a balance score fits better (a Cobb-Douglas model, which penalizes imbalance):');
+  L.push('  Risk-adjusted: Stay ' + f1(r.B.ceStay) + ' vs Leave ' + f1(r.B.ceLeave) + '; worst case: Stay ' + f1(r.B.minStay) + ' vs Leave ' + f1(r.B.minLeave) + '.');
+  L.push(r.bPointsTo === r.pointsTo
+    ? '  Same answer under the balance view (' + r.bPointsTo + '), so the result does not hinge on whether strengths can offset weaknesses.'
+    : '  The balance view points to ' + r.bPointsTo.toUpperCase() + ' instead. Ask yourself: could a great relationship make up for a very low score elsewhere, or not? That answer decides which view to trust.');
+  L.push('');
+
+  // 8. What hinges on what
+  L.push('8. WHAT THE DECISION HINGES ON');
+  function hingeLines(h, what, targetLabel) {
+    if (h.breakEven !== null) L.push(what + ': staying scores higher as long as the chance of "' + targetLabel + '" stays below ' + pctStr(h.breakEven) +
+      ' (you estimated ' + pctStr(h.target) + ').');
+    else L.push(what + ': ' + h.text + ' of "' + targetLabel + '" (given your other answers).');
+    L.push('  Knowing for certain how this turns out would be worth about ' + f1(h.evpi) + ' points on the 0 to 10 scale.');
+  }
+  hingeLines(r.kids, 'Children', CFG.kidScen[CFG.kidScen.length - 1].label);
+  hingeLines(r.fam, 'Family', CFG.famScen[CFG.famScen.length - 1].label);
+  var bigger = r.kids.evpi >= r.fam.evpi ? 'children' : 'your family\'s reaction';
+  if (Math.max(r.kids.evpi, r.fam.evpi) >= 0.2) {
+    L.push('Learning more before you commit is worth it, and the bigger unknown is ' + bigger + '.');
+    if (r.kids.evpi >= 0.2) L.push('  On children: the cheapest information here is a direct conversation. Ask him how firm he is and what a life without children would mean to him, and tell him honestly where you are.');
+    if (r.fam.evpi >= 0.2) L.push('  On family: talk first with the family member most likely to support you, find out what specifically worries them (his background, the divorce, religion), and introduce him gradually. Specific concerns can sometimes be answered.');
+  } else {
+    L.push('Even knowing these outcomes for sure would rarely change the best choice, so waiting for more clarity buys little.');
+  }
+  L.push('');
+
+  // 9. Drivers
+  L.push('9. WHAT TIPS THE BALANCE (if the relationship lasts; weighted difference, Stay minus Leave)');
+  var ds = r.drivers.slice().sort(function (x, y) { return y.d - x.d; });
+  var pro = ds.filter(function (x) { return x.d > 0.05; }), con = ds.filter(function (x) { return x.d < -0.05; }).reverse();
+  L.push('Favoring staying: ' + (pro.length ? pro.map(function (x) { return x.name + ' (+' + f1(x.d) + ')'; }).join(', ') : 'none'));
+  L.push('Favoring leaving: ' + (con.length ? con.map(function (x) { return x.name + ' (' + f1(x.d) + ')'; }).join(', ') : 'none'));
+  L.push('Plus a ' + pctStr(r.pK[r.pK.length - 1]) + ' chance, by your estimate, that the relationship ends over children (your life overall: ' +
+    f1(r.kidR[r.kidR.length - 1]) + '/10).');
+  L.push('');
+
+  // 10. Own words
+  L.push('10. IN YOUR OWN WORDS');
+  var sc = CFG.scarcity.indexOf(a.scarcity);
+  if (sc === 0) L.push('If you knew someone equally wonderful was coming within two years, you would still choose him. Your pull toward him is about him, not about time running out.');
+  if (sc === 1) L.push('You were not sure whether you would still choose him if you knew someone equally wonderful was coming. Worth sitting with: how much of staying is about him, and how much about the fear of time running out?');
+  if (sc === 2) L.push('If you knew someone equally wonderful was coming within two years, you would probably move on. That suggests part of what keeps you is the worry about time, not him. Fear of a closing window is real, but it is a weak reason to choose a partner.');
+  var refl = [['If you stayed and it did not work out, you would regret', a.r_stay], ['If you left, you would regret', a.r_leave],
+              ['About your family', a.r_family], ['What you could find out', a.r_info], ['Also', a.r_other]];
+  refl.forEach(function (x) { if (x[1]) L.push(x[0] + ': "' + String(x[1]).trim() + '"'); });
+  L.push('Compare these with the numbers. If one regret feels much heavier than the other, that is information too.');
+  L.push('');
+
+  // Next steps
+  L.push('NEXT STEPS');
+  var steps = [];
+  if (r.himKid === 2 || r.kids.evpi >= 0.2 || r.notes.length) steps.push('Have the direct conversation about children: how firm each of you is, and what each of you would give up.');
+  if (r.unsureDB.length) steps.push('Have the conversations that settle your "unsure" non-negotiables.');
+  if (r.fam.evpi >= 0.2 || r.confFamily <= 2) steps.push('Test the waters with your family in small, reversible steps before a final decision.');
+  steps.push('Consider premarital or couples counseling, ideally with someone experienced with intercultural families; children and family pushback are exactly what it is for.');
+  steps.push('Retake this survey in a few months, after those conversations, and see what moved.');
+  steps.forEach(function (s, i) { L.push('  ' + (i + 1) + '. ' + s); });
+  return L.join('\n');
+}
+
+
+</script>
+<script>
+{
+const A = CFG.attrs, AT = {}; A.forEach(t => AT[t.key] = t);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const word = v => v <= 0 ? 'rock bottom' : v <= 2 ? 'rough' : v <= 4 ? 'meh' : v == 5 ? 'okay' : v <= 7 ? 'pretty good' : v <= 9 ? 'great' : 'dream level';
+const confWord = v => ['', 'pure guess', 'rough guess', 'somewhat sure', 'pretty sure', 'very sure'][v];
+const APPROACH_FUN = {eu: ['The Optimist', 'Go with the odds: whatever is best on average.'],
+  maximin: ['The Bodyguard', 'Protect against the worst case. Minimize failure.'],
+  regret: ['The No-Regrets Friend', 'Pick the path you are least likely to badly regret.'],
+  all: ['The Committee', 'Not sure. Show me all three and let the majority win.']};
+
+// ---------- steps
+const steps = [];
+CFG.dealBreakers.forEach((d, i) => steps.push({t: 'ynu', part: 'Quick-fire round ' + (i + 1) + ' of ' + CFG.dealBreakers.length, title: d.text, key: d.key}));
+steps.push({t: 'top', part: 'Power-up', title: 'Every one of these is at rock bottom. You get ONE magic upgrade to the very best. Which do you take?',
+  help: 'This is about your life overall, not about him.'});
+steps.push({t: 'weights', part: 'Power-up', title: 'Nice pick. How much is each other upgrade worth next to it?',
+  help: '100 = just as valuable as your top pick. 50 = half. 0 = you would not care.'});
+steps.push({t: 'sl', part: 'If you stay', title: 'Fast-forward 5 to 10 years with him. How is your heart?',
+  help: 'Assume the kids question got settled in a way you can live with. It gets its own round.',
+  items: ['love', 'chem'].map(k => ({key: 'stay_' + k, label: AT[k].name, d: 'From ' + AT[k].worst + ' to ' + AT[k].best + '.'}))});
+steps.push({t: 'sl', part: 'If you stay', title: 'And the rest of life together?',
+  items: ['partner', 'future', 'security', 'timing', 'culture'].map(k => ({key: 'stay_' + k, label: AT[k].name, d: 'From ' + AT[k].worst + ' to ' + AT[k].best + '.'}))});
+steps.push({t: 'pick', part: 'The kids question', title: 'Real talk: where are you on having kids?', key: 'k_self', opts: CFG.kidSelf});
+steps.push({t: 'pick', part: 'The kids question', title: 'And where is he?', help: 'Go by what he has actually said, not what you hope.', key: 'k_him', opts: CFG.kidHim});
+steps.push({t: 'odds', part: 'The kids question', title: 'Crystal ball: if you stay, how does it play out?',
+  help: 'There is no halfway on kids, and having them cannot be undone. Slide each chance; we scale them to 100 for you.', scen: CFG.kidScen, conf: 'conf_kids'});
+steps.push({t: 'sl', part: 'The kids question', title: 'How would each of those feel?',
+  items: CFG.kidScen.map((s, i) => ({key: 'kid' + s.key, label: s.label, d: s.desc + (i < CFG.kidScen.length - 1 ? ' Rate: kids on your terms.' : ' Rate: your whole life a few years after.')}))});
+steps.push({t: 'odds', part: 'The family round', title: 'Crystal ball: how does your family react if you stay?',
+  help: 'Nobody knows for sure, so think in possibilities.', scen: CFG.famScen, conf: 'conf_family'});
+steps.push({t: 'sl', part: 'The family round', title: 'Your relationship with your family in each case?',
+  items: CFG.famScen.map(s => ({key: 'fam' + s.key, label: s.label, d: s.desc}))});
+steps.push({t: 'sl', part: 'If you leave', title: 'Now picture leaving. Some things are fairly predictable:',
+  items: [{key: 'leave_family', label: AT.family.name, d: 'From cut off to close and warm.'},
+          {key: 'leave_culture', label: AT.culture.name, d: 'From fading away to fully part of your life.'},
+          {key: 'leave_kids', label: AT.kids.name, d: 'With someone new, you could look for a partner who wants what you want.'}]});
+steps.push({t: 'odds', part: 'If you leave', title: 'Crystal ball: what comes next?',
+  help: 'Estimate these the way you would for your best friend in your shoes, not from your 3 a.m. fears.', scen: CFG.leaveScen, conf: 'conf_leave'});
+CFG.leaveScen.forEach(s => steps.push({t: 'sl', part: 'If you leave', title: 'If: ' + s.label.toLowerCase(), help: s.desc,
+  items: CFG.leaveGroups.map(g => ({key: g.key + s.key, label: g.name}))}));
+[1, 2, 3].forEach(n => steps.push({t: 'door', part: 'Pick a door, round ' + n + ' of 3', n: n}));
+steps.push({t: 'pick', part: 'Your decision style', title: 'When you truly cannot know the odds, who are you?', key: 'approach', fun: true,
+  opts: CFG.approaches.map(x => x.label)});
+steps.push({t: 'pick', part: 'The genie question', title: 'A genie promises you will meet someone you love just as much, with chemistry this good, within two years. Do you still choose him?',
+  key: 'scarcity', opts: CFG.scarcity});
+steps.push({t: 'text', part: 'Journal moment', title: 'Two quick what-ifs', help: 'Optional, but often the most telling part.',
+  fields: [['r_stay', 'Ten years from now you STAYED and it did not work out. What would you regret most?'], ['r_leave', 'Ten years from now you LEFT. What would you regret most?']]});
+steps.push({t: 'text', part: 'Journal moment', title: 'Last ones, then your result', help: 'Optional.',
+  fields: [['r_family', 'What exactly does your family object to? Who might be an ally?'], ['r_info', 'What could you find out in the next few months that would make this clearer?'], ['r_other', 'Anything else this quiz missed?']]});
+
+// ---------- state
+let st = {i: -1, a: {}};
+try { const s = JSON.parse(localStorage.getItem('stayq-v1') || 'null'); if (s && s.a) st = s; } catch (e) {}
+const app = document.getElementById('app'), bar = document.getElementById('bar'), top = document.getElementById('top');
+const save = () => { try { localStorage.setItem('stayq-v1', JSON.stringify(st)); } catch (e) {} };
+const a = () => st.a;
+
+function defaults(s) {
+  if (s.t === 'sl') s.items.forEach(it => { if (a()[it.key] === undefined) a()[it.key] = 5; });
+  if (s.t === 'odds') {
+    s.scen.forEach(x => { if (a()['p' + x.key] === undefined) a()['p' + x.key] = Math.round(100 / s.scen.length); });
+    if (a()[s.conf] === undefined) a()[s.conf] = 3;
+  }
+  if (s.t === 'weights') A.forEach(t => { if (a()['w_' + t.key] === undefined) a()['w_' + t.key] = 50; });
+}
+function doorState(n) {
+  let lo = 2, hi = 10;
+  for (let k = 1; k < n; k++) {
+    const c = a()['door' + k], x = (lo + hi) / 2;
+    if (c === 'sure') hi = x; else if (c === 'gamble') lo = x; else if (c === 'tie') { lo = hi = x; }
+  }
+  return {lo: lo, hi: hi, x: (lo + hi) / 2};
+}
+function finishDoors() { const d = doorState(4); a().ce = (d.lo + d.hi) / 2; }
+
+// ---------- render
+function nav(next) {
+  return '<div class="nav"><button class="btn ghost" id="back" type="button">Back</button>' +
+    (next ? '<button class="btn" id="next" type="button">Next</button>' : '<span></span>') + '</div>';
+}
+function slider(id, val, min, max, label, d, wordFn) {
+  return '<div class="row"><label for="' + id + '"><span>' + esc(label) + '</span><b id="' + id + '-w">' + esc(wordFn(val)) + '</b></label>' +
+    (d ? '<p class="d">' + esc(d) + '</p>' : '') +
+    '<input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="1" value="' + val + '"></div>';
+}
+const COLORS = ['#ffd84d', '#ff9fb0', '#9fb3ff', '#8fe3c8', '#ffc08a'];
+function stackBar(s) {
+  const raw = s.scen.map(x => +a()['p' + x.key] || 0), tot = raw.reduce((t, x) => t + x, 0) || 1;
+  return '<div class="stack">' + s.scen.map((x, i) => '<span style="flex-basis:' + (raw[i] / tot * 100) + '%;background:' + COLORS[i] + '">' +
+    (raw[i] / tot >= .12 ? Math.round(raw[i] / tot * 100) + '%' : '') + '</span>').join('') + '</div>' +
+    '<p class="note" id="sum">' + (Math.abs(tot - 100) < 1 ? 'Adds to 100. Nice.' : 'Adds to ' + Math.round(tot) + '. No stress: we scale it to 100.') + '</p>';
+}
+
+function render() {
+  const s = steps[st.i];
+  top.classList.toggle('slim', st.i >= 0);
+  bar.style.width = (st.i < 0 ? 0 : Math.round(st.i / steps.length * 100)) + '%';
+  if (st.i < 0) return renderIntro();
+  if (st.i >= steps.length) return renderResult();
+  defaults(s);
+  let h = '<div class="card"><span class="part">' + esc(s.part) + '</span><h2>' + esc(s.title) + '</h2>' + (s.help ? '<p class="help">' + esc(s.help) + '</p>' : '');
+  if (s.t === 'ynu') {
+    h += '<div class="opts ynu">' + YNU.map(o => '<button class="opt" type="button" data-v="' + esc(o) + '" aria-pressed="' + (a()[s.key] === o) + '">' + esc(o) + '</button>').join('') + '</div>' + nav(false);
+  } else if (s.t === 'pick') {
+    h += '<div class="opts">' + s.opts.map(o => {
+      const ap = s.fun ? CFG.approaches.filter(x => x.label === o)[0] : null, f = ap ? APPROACH_FUN[ap.key] : null;
+      return '<button class="opt" type="button" data-v="' + esc(o) + '" aria-pressed="' + (a()[s.key] === o) + '">' + (f ? esc(f[0]) + '<small>' + esc(f[1]) + '</small>' : esc(o)) + '</button>';
+    }).join('') + '</div>' + nav(false);
+  } else if (s.t === 'top') {
+    h += '<div class="opts tiles">' + A.map(t => '<button class="opt" type="button" data-v="' + t.key + '" aria-pressed="' + (a().topPick === t.key) + '">' + esc(t.name) +
+      '<small>' + esc(t.best) + '</small></button>').join('') + '</div>' + nav(false);
+  } else if (s.t === 'weights') {
+    h += '<p class="note">Your top pick, <b>' + esc(AT[a().topPick] ? AT[a().topPick].name : 'your first choice') + '</b>, is locked at 100.</p>';
+    A.forEach(t => { if (t.key !== a().topPick) h += slider('w_' + t.key, a()['w_' + t.key], 0, 100, t.name, 'From ' + t.worst + ' to ' + t.best + '.', v => v + ' / 100'); });
+    h += nav(true);
+  } else if (s.t === 'sl') {
+    s.items.forEach(it => { h += slider(it.key, a()[it.key], 0, 10, it.label, it.d, v => v + '/10, ' + word(+v)); });
+    h += nav(true);
+  } else if (s.t === 'odds') {
+    h += '<div id="sb">' + stackBar(s) + '</div>';
+    s.scen.forEach((x, i) => { h += slider('p' + x.key, a()['p' + x.key], 0, 100, x.label, x.desc, v => v + ' pts'); });
+    h += slider(s.conf, a()[s.conf], 1, 5, 'How sure are you about these?', '', v => confWord(+v));
+    h += nav(true);
+  } else if (s.t === 'door') {
+    const d = doorState(s.n);
+    h = '<div class="card"><span class="part">' + esc(s.part) + '</span><h2>Two doors. Which one?</h2>' +
+      '<p class="help">Rate a whole life from 0 to 10, where 10 is the best life you can imagine. No right answer: go with your gut.</p>' +
+      '<div class="doors"><button class="door d1" type="button" data-v="sure"><span>A sure</span><span class="big">' + d.x + '/10</span><span>life, guaranteed</span></button>' +
+      '<button class="door d2" type="button" data-v="gamble"><span>Mystery door</span><span class="big">50/50</span><span>a 10/10 life or a 2/10 life</span></button></div>' +
+      '<button class="tie" type="button" data-v="tie">I truly can\'t decide</button>' + nav(false);
+  } else if (s.t === 'text') {
+    s.fields.forEach(f => { h += '<label for="' + f[0] + '"><b>' + esc(f[1]) + '</b></label><textarea id="' + f[0] + '">' + esc(a()[f[0]] || '') + '</textarea>'; });
+    h += nav(true).replace('>Next<', st.i === steps.length - 1 ? '>See my result<' : '>Next<');
+  }
+  app.innerHTML = h + '</div>';
+  bind(s);
+}
+
+function go(d) { st.i = Math.max(-1, Math.min(steps.length, st.i + d)); save(); render(); window.scrollTo({top: 0, behavior: 'smooth'}); }
+
+function bind(s) {
+  const back = document.getElementById('back'), next = document.getElementById('next');
+  if (back) back.onclick = () => go(-1);
+  if (next) next.onclick = () => go(1);
+  app.querySelectorAll('input[type=range]').forEach(r => r.oninput = () => {
+    a()[r.id] = +r.value;
+    const w = document.getElementById(r.id + '-w');
+    if (w) w.textContent = s.t === 'weights' ? r.value + ' / 100' : s.t === 'odds' && r.id === s.conf ? confWord(+r.value) : s.t === 'odds' ? r.value + ' pts' : r.value + '/10, ' + word(+r.value);
+    if (s.t === 'odds') document.getElementById('sb').innerHTML = stackBar(s);
+    save();
+  });
+  app.querySelectorAll('textarea').forEach(t => t.oninput = () => { a()[t.id] = t.value; save(); });
+  app.querySelectorAll('.opt,.door,.tie').forEach(b => b.onclick = () => {
+    const v = b.dataset.v;
+    if (s.t === 'top') { a().topPick = v; a()['w_' + v] = 100; }
+    else if (s.t === 'door') {
+      a()['door' + s.n] = v;
+      if (v === 'tie') { for (let k = s.n + 1; k <= 3; k++) a()['door' + k] = 'tie'; finishDoors(); st.i += 3 - s.n; }
+      else if (s.n === 3) finishDoors();
+    }
+    else a()[s.key] = v;
+    app.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b));
+    save(); setTimeout(() => go(1), 180);
+  });
+}
+
+function renderIntro() {
+  app.innerHTML = '<div class="card"><span class="part">Before we start</span><h2>This one is about a real decision</h2>' +
+    '<p class="help">About 15 minutes. Go with your gut, but be honest: the result only knows what you tell it. It is a thinking tool, not a verdict, and a good decision can still have a bad outcome.</p>' +
+    '<label for="name"><b>What should we call you?</b> (optional)</label><input type="text" id="name" autocomplete="given-name" value="' + esc(a().name || '') + '">' +
+    '<button class="btn pink" id="start" type="button">' + (st.a.topPick ? 'Pick up where I left off' : 'Start the quiz') + '</button>' +
+    (st.a.topPick ? ' <button class="btn ghost" id="fresh" type="button">Start over</button>' : '') +
+    '<p class="fine">Your answers never leave this browser. They are saved only on this device so you can come back later.</p></div>';
+  document.getElementById('name').oninput = e => { a().name = e.target.value.trim(); save(); };
+  document.getElementById('start').onclick = () => { st.i = 0; save(); render(); };
+  const f = document.getElementById('fresh'); if (f) f.onclick = () => { st = {i: 0, a: {name: a().name}}; save(); render(); };
+}
+
+// ---------- result
+function typeOf(r) {
+  const maxE = Math.max(r.kids.evpi, r.fam.evpi), diff = r.A.ceStay - r.A.ceLeave;
+  if (r.noDB.length) return ['The Line-Drawer', 'Pause', 'A non-negotiable is not met. Until that is settled, none of the scores below matter much.'];
+  if (r.pointsTo === 'Tie' || (Math.abs(diff) < 0.4 && maxE >= 0.2)) return ['The Detective', 'Find out first', 'It is close, and one or two real conversations could settle it. Your next move is information, not a decision.'];
+  if (r.pointsTo === 'Stay') return r.ce < 5.75 ? ['The Careful Keeper', 'Stay', 'Your answers favor staying, even weighing risk the careful way you do.']
+                                              : ['The All-In Romantic', 'Stay', 'Your answers favor staying, and you are willing to bet on the upside.'];
+  return r.ce < 5.75 ? ['The Clear-Eyed Protector', 'Go', 'Your answers favor leaving: protecting the life you want outweighs the pull of this one.']
+                     : ['The Brave Re-Starter', 'Go', 'Your answers favor leaving, and you trust there is more out there.'];
+}
+function bars(rows, max, color, cls) {
+  return '<div class="bars' + (cls ? ' ' + cls : '') + '">' + rows.map(x => '<div class="b"><span>' + esc(x[0]) + '</span><span class="t"><i style="width:' + Math.max(2, x[1] / max * 100) + '%;background:' + (x[2] || color) + '"></i></span><span class="n">' + x[3] + '</span></div>').join('') + '</div>';
+}
+function meter(h, label, scenLabel) {
+  const be = h.breakEven, est = h.target;
+  let txt = be !== null ? 'Staying still scores higher while the chance of “' + scenLabel.toLowerCase() + '” is under <b>' + pctStr(be) + '</b>. You guessed <b>' + pctStr(est) + '</b>.'
+                        : esc(h.text) + ' of “' + esc(scenLabel.toLowerCase()) + '”.';
+  return '<p><b>' + esc(label) + '</b></p>' + (be !== null ? '<div class="meter"><span class="z" style="width:' + be * 100 + '%"></span><span class="m" style="left:calc(' + est * 100 + '% - 2px)"></span></div>' : '') +
+    '<p>' + txt + ' Knowing for sure how this turns out is worth about <b>' + round1(h.evpi).toFixed(1) + ' points</b> out of 10.</p>';
+}
+function renderResult() {
+  const ans = a(); finishDoors();
+  ans.approach = ans.approach || CFG.approaches[3].label;
+  const r = computeResults(ans), T = typeOf(r), f1 = x => round1(x).toFixed(1);
+  const report = formatReport(r, ans, new Date());
+  const ap = APPROACH_FUN[r.approach];
+  const att = r.ce < 5.75 ? 'careful with risk' : r.ce > 6.25 ? 'up for a gamble' : 'pretty neutral about risk';
+  let h = '<div class="res">';
+  h += '<section class="hero"><div class="kick">' + (ans.name ? esc(ans.name) + ', you are' : 'You are') + '</div><h2>' + T[0] + '</h2>' +
+    '<div class="pill">Your answers point to: ' + T[1] + '</div><p>' + T[2] + '</p>' +
+    '<p class="sm">Decision style: ' + esc(ap[0]) + '. Risk style: ' + att + ' (a sure ' + f1(r.ce) + '/10 feels as good to you as the 50/50 door). This is what your own answers imply, not a verdict.</p></section>';
+
+  h += '<section class="sec"><h3>The scoreboard</h3><p>Each path, risk-adjusted: the sure score it is worth to you, out of 10.</p>' +
+    bars([['Stay', r.A.ceStay, 'var(--pink)', f1(r.A.ceStay)], ['Go', r.A.ceLeave, 'var(--blue)', f1(r.A.ceLeave)]], 10) +
+    '<p class="fine">Worst case if you stay: ' + f1(r.A.minStay) + '. Worst case if you go: ' + f1(r.A.minLeave) + '.</p></section>';
+
+  const w3 = [['eu', 'The Optimist', r.dA.byEU, 'best on average'], ['maximin', 'The Bodyguard', r.dA.byMaximin, 'least-bad worst case'], ['regret', 'The No-Regrets Friend', r.dA.byRegret, 'smallest possible regret']];
+  const lab = x => x === 'Leave' ? 'Go' : x;
+  h += '<section class="sec"><h3>Three ways to decide</h3><div class="ways">' + w3.map(x => '<div class="way' + (r.approach === x[0] ? ' me' : '') + '"><small>' + x[1] + '</small><b>' + lab(x[2]) + '</b><small>' + x[3] + '</small></div>').join('') + '</div>' +
+    '<p class="fine">' + (r.dA.byEU === r.dA.byMaximin && r.dA.byMaximin === r.dA.byRegret ? 'All three agree, so it does not matter which one you trust.' : 'They disagree, so it comes down to how much you want to protect against the worst case.') +
+    ' Balance check (where one very low area drags everything down): ' + lab(r.bPointsTo) + (r.bPointsTo === r.pointsTo ? ', same answer.' : '. Different! Ask yourself whether a great relationship can make up for a very low score somewhere else.') + '</p></section>';
+
+  h += '<section class="sec"><h3>What it all hinges on</h3>' + meter(r.kids, 'The kids question', CFG.kidScen[3].label) + meter(r.fam, 'Your family', CFG.famScen[3].label) +
+    (Math.max(r.kids.evpi, r.fam.evpi) >= 0.2 ? '<p><b>Worth finding out before you decide.</b> The bigger unknown is ' + (r.kids.evpi >= r.fam.evpi ? 'the kids question, and the cheapest way to learn more is one honest conversation with him.' : 'your family, so test the waters in small steps, starting with your likeliest ally.') + '</p>' : '<p>Even knowing these for sure would rarely change the answer.</p>') + '</section>';
+
+  const ds = r.drivers.slice().sort((x, y) => y.d - x.d), mx = Math.max(0.01, ...ds.map(x => Math.abs(x.d)));
+  h += '<section class="sec"><h3>Tug of war</h3><div class="legend2"><span>Pulls toward going</span><span>Pulls toward staying</span></div><div class="tug">' +
+    ds.filter(x => Math.abs(x.d) >= 0.05).map(x => '<div class="tg"><span class="l">' + (x.d < 0 ? '<i style="width:' + (-x.d / mx * 100) + '%"></i>' : '') + '</span><span class="r">' + (x.d > 0 ? '<i style="width:' + (x.d / mx * 100) + '%"></i>' : '') + '</span><em>' + esc(x.name) + '</em></div>').join('') +
+    '</div><p class="fine">Assuming the relationship lasts. Plus your ' + pctStr(r.pK[3]) + ' chance of splitting over kids later (life score ' + f1(r.kidR[3]) + '/10).</p></section>';
+
+  h += '<section class="sec"><h3>What matters most to you</h3>' + bars(A.slice().sort((x, y) => r.W[y.key] - r.W[x.key]).map(t => [t.name, r.W[t.key], 'var(--sun)', pctStr(r.W[t.key])]), Math.max(...A.map(t => r.W[t.key])), null, 'wide') + '</section>';
+
+  const notes = r.notes.slice();
+  if (r.pK[2] > 0.05) notes.unshift('Having kids reluctantly is the one outcome here that cannot be undone. You rated it ' + f1(r.kidR[2]) + '/10.');
+  const g = CFG.scarcity.indexOf(ans.scarcity);
+  if (g === 0) notes.push('The genie test: you would still choose him. This is about him, not about time running out.');
+  if (g === 1) notes.push('The genie test: you were not sure. Worth asking how much of staying is about him, and how much is fear of time running out.');
+  if (g === 2) notes.push('The genie test: you would move on. Part of what keeps you may be the worry about time, not him. That fear is real, but it is a weak reason to choose a partner.');
+  if (r.unsureDB.length) notes.push('You were unsure about: ' + r.unsureDB.join(' / ') + ' These are things you can find out.');
+  if (r.noDB.length) notes.unshift('You answered No to: ' + r.noDB.join(' / ') + ' Non-negotiables are not trade-offs.');
+  if (notes.length) h += '<section class="sec"><h3>Things to sit with</h3>' + notes.map(n => '<p>' + esc(n) + '</p>').join('') + '</section>';
+
+  const q = [['If you stayed and it did not work out', ans.r_stay], ['If you left', ans.r_leave], ['About your family', ans.r_family], ['What you could find out', ans.r_info], ['Also', ans.r_other]].filter(x => x[1]);
+  if (q.length) h += '<section class="sec"><h3>In your own words</h3>' + q.map(x => '<blockquote><b>' + esc(x[0]) + '</b>' + esc(x[1]) + '</blockquote>').join('') + '<p class="fine">If one regret feels much heavier than the other, that is information too.</p></section>';
+
+  const steps2 = [];
+  if (r.himKid === 2 || r.kids.evpi >= 0.2 || r.notes.length) steps2.push('Have the direct conversation about kids: how firm each of you is, and what each of you would give up.');
+  if (r.unsureDB.length) steps2.push('Settle your “unsure” non-negotiables.');
+  if (r.fam.evpi >= 0.2 || r.confFamily <= 2) steps2.push('Test the waters with your family in small, reversible steps.');
+  steps2.push('Consider couples counseling with someone experienced with intercultural families; kids and family pushback are exactly what it is for.');
+  steps2.push('Retake this in a few months and see what moved.');
+  h += '<section class="sec"><h3>Your next moves</h3><ol>' + steps2.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></section>';
+
+  h += '<section class="sec"><div class="acts"><button class="btn pink" id="copy" type="button">Copy my full summary</button><button class="btn ghost" id="edit" type="button">Change answers</button><button class="btn ghost" id="redo" type="button">Retake from scratch</button></div>' +
+    '<p id="copied" aria-live="polite"></p><textarea id="fallback" readonly></textarea><p class="fine">The summary includes every number behind this page. Your answers stay in this browser.</p></section></div>';
+  app.innerHTML = h;
+  document.getElementById('copy').onclick = () => {
+    const fb = document.getElementById('fallback'), msg = document.getElementById('copied');
+    navigator.clipboard.writeText(report).then(() => { msg.textContent = 'Copied.'; }, () => { fb.style.display = 'block'; fb.value = report; fb.select(); msg.textContent = 'Copy the text below.'; });
+  };
+  document.getElementById('edit').onclick = () => { st.i = 0; save(); render(); };
+  document.getElementById('redo').onclick = () => { st = {i: 0, a: {name: a().name}}; save(); render(); };
+}
+
+window.claude?.hot?.snapshot?.(() => st);
+const boot = d => { if (d && d.a) st = d; render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? null);
+}
+</script>
+</body>
+</html>
